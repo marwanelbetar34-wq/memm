@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>موقع تفاعلي واستبيان</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      margin: 0;
+      background-color: #eef5f0;
+      color: #1f2933;
+      line-height: 1.7;
+    }
+    header {
+      background-color: #1b5e20;
+      color: #ffffff;
+      padding: 24px;
+      text-align: center;
+    }
+    .container {
+      max-width: 820px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .btn {
+      background-color: #2e7d32;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn:hover {
+      background-color: #1b5e20;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #3e4c59;
+    }
+    iframe {
+      width: 100%;
+      min-height: 520px;
+      border: 0;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>منصتنا التفاعلية</h1>
+    <p>مشاركة المعلومات وتعبئة الاستبيان بأمان عبر اتصال مشفر</p>
+  </header>
+
+  <div class="container">
+    <section class="card">
+      <h2>تفاعل سريع قبل البدء</h2>
+      <p>اضغط على الزر لعرض إرشادات الخصوصية وتأمين البيانات قبل تعبئة النموذج.</p>
+      <button class="btn" type="button" onclick="toggleSecurityNote()">عرض إرشادات الأمان</button>
+      <p id="securityNote" class="note" style="display: none;">
+        تأكد دائماً من أن عنوان الصفحة يبدأ بـ https://، ولا تكتب بيانات حساسة أو كلمات مرور داخل الاستبيانات العامة.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>الاستبيان التفاعلي</h2>
+      <!-- استبدل src برابط التضمين الحقيقي من Google Forms -->
+      <iframe
+        src="https://docs.google.com/forms/d/e/EXAMPLE_FORM_ID/viewform?embedded=true"
+        title="نموذج الاستبيان">
+        جاري تحميل النموذج...
+      </iframe>
+    </section>
+  </div>
+
+  <script>
+    function toggleSecurityNote() {
+      const el = document.getElementById("securityNote");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+  </script>
+</body>
+</html>
