@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التشفير والمصادقة وتأمين الاتصال HTTPS/TLS</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --accent: #0ea5e9;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 2.5rem 1.2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      margin-bottom: 0.6rem;
+    }
+
+    header p {
+      max-width: 720px;
+      margin: 0 auto 1.2rem;
+      opacity: 0.95;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem 3rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      color: var(--primary);
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      background: #f8fafc;
+    }
+
+    .box.http {
+      border-right: 4px solid var(--danger);
+    }
+
+    .box.https {
+      border-right: 4px solid var(--success);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button.secondary {
+      background: #475569;
+    }
+
+    .output-box {
+      margin-top: 0.8rem;
+      padding: 0.8rem;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: monospace;
+      word-break: break-all;
+      min-height: 48px;
+    }
+
+    .step-display {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 0.9rem 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .form-cta {
+      display: inline-block;
+      margin-top: 0.8rem;
+      background: var(--success);
+      color: #fff;
+      text-decoration: none;
+      padding: 0.7rem 1.3rem;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 1rem;
+      display: none; /* غيّرها إلى block بعد وضع رابط التضمين */
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>التشفير والمصادقة وتأمين الاتصال (HTTPS/TLS)</h1>
+    <p>
+      تجربة تفاعلية مبسطة لفهم كيفية حماية البيانات أثناء انتقالها بين المتصفح والخادم، والتحقق من هوية المواقع.
+    </p>
+    <nav>
+      <a href="#encryption">التشفير</a>
+      <a href="#auth">المصادقة</a>
+      <a href="#handshake">خطوات TLS</a>
+      <a href="#survey">الاستبيان</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. التشفير والمقارنة -->
+    <section id="encryption" class="card">
+      <h2>1. التشفير (Encryption) و HTTPS</h2>
+      <p>
+        يعتمد بروتوكول <strong>HTTPS</strong> على طبقة أمان <strong>TLS</strong> لتشفير البيانات بحيث لا يستطيع أي طرف ثالث قراءتها أو تعديلها أثناء النقل.
+      </p>
+
+      <div class="grid-2">
+        <div class="box http">
+          <h3>اتصال غير مشفر (HTTP)</h3>
+          <p>تُرسل البيانات كنص واضح يسهل اعتراضه أو قراءته على الشبكة.</p>
+        </div>
+        <div class="box https">
+          <h3>اتصال مشفر (HTTPS/TLS)</h3>
+          <p>تُحوَّل البيانات إلى صيغة مشفرة بمفاتيح تفاوضت عليها الأطراف بأمان.</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.2rem;">
+        <label for="plainInput">جرّب إدخال نص أو بيانات تجريبية (لا تدخل بيانات حقيقية):</label>
+        <input type="text" id="plainInput" placeholder="مثال: كلمة المرور أو بيانات الدخول" />
+        <button type="button" onclick="simulateEncrypt()">محاكاة التشفير</button>
+        <div id="cipherOutput" class="output-box">ستظهر النتيجة المشفرة التوضيحية هنا...</div>
+        <p class="muted">
+          ملاحظة: هذه محاكاة تعليمية مبسطة لإيضاح الفكرة وليست خوارزمية تشفير إنتاجية.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. المصادقة والشهادات الرقمية -->
+    <section id="auth" class="card">
+      <h2>2. المصادقة (Authentication) والشهادات الرقمية</h2>
+      <p>
+        تضمن <strong>المصادقة</strong> أنك تتصل بالخادم الحقيقي للموقع وليس بموقع مزيف ينتحل هويته، وذلك عبر <strong>الشهادات الرقمية (SSL/TLS Certificates)</strong> الصادرة عن جهات موثوقة (Certificate Authorities).
+      </p>
+      <div class="grid-2">
+        <div class="box">
+          <h3>التحقق من الهوية</h3>
+          <p>يتحقق المتصفح من صحة الشهادة واسم النطاق وتاريخ صلاحيتها قبل إرسال البيانات الحساسة.</p>
+        </div>
+        <div class="box">
+          <h3>منع انتحال الهوية</h3>
+          <p>إذا كانت الشهادة غير صالحة أو لا تطابق العنوان، ينبّه المتصفح المستخدم بوجود خطر أمني.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. خطوات مصافحة TLS التفاعلية -->
+    <section id="handshake" class="card">
+      <h2>3. خطوات تأمين الاتصال (TLS Handshake)</h2>
+      <p>تنقّل بين الخطوات التالية لمعرفة كيف يبدأ الاتصال الآمن:</p>
+
+      <div id="stepBox" class="step-display"></div>
+
+      <div class="controls">
+        <button type="button" class="secondary" onclick="prevStep()">السابق</button>
+        <button type="button" onclick="nextStep()">التالي</button>
+      </div>
+    </section>
+
+    <!-- 4. استبيان Google Forms -->
+    <section id="survey" class="card">
+      <h2>4. استبيان Google Forms</h2>
+      <p>
+        بعد استعراض المفاهيم السابقة، شارك رأيك أو اختبر فهمك عبر استبيان <strong>Google Forms</strong> المرتبط بالمشروع.
+      </p>
+
+      <!-- استبدل الرابط التالي برابط استبيان Google Forms الخاص بك -->
+      <a
+        id="formLink"
+        class="form-cta"
+        href="https://docs.google.com/forms/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        الانتقال إلى استبيان Google Forms
+      </a>
+
+      <!-- إذا أردت تضمين النموذج داخل الصفحة: ضع رابط التضمين في src وغيّر display في CSS إلى block -->
+      <iframe
+        id="formEmbed"
+        src=""
+        title="استبيان Google Forms"
+      ></iframe>
+
+      <p class="muted">
+        لتفعيل التضمين: انسخ رابط الـ Embed من Google Forms وضعه في خاصية <code>src</code> لعنصر <code>&lt;iframe&gt;</code>.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    function simulateEncrypt() {
+      const text = document.getElementById("plainInput").value.trim();
+      const out = document.getElementById("cipherOutput");
+
+      if (!text) {
+        out.textContent = "يرجى كتابة نص أولًا لتجربة المحاكاة.";
+        return;
+      }
+
+      // تحويل بسيط إلى Base64 كمثال توضيحي مرئي فقط
+      const encoded = btoa(unescape(encodeURIComponent(text)));
+      const reversed = encoded.split("").reverse().join("");
+      out.textContent = "TLS_CIPHER::" + reversed;
+    }
+
+    const steps = [
+      {
+        title: "الخطوة 1: بدء الاتصال (Client Hello)",
+        desc: "يرسل المتصفح رسالة للخادم توضح إصدارات TLS المدعومة وخوارزميات التشفير المفضلة لديه وقيمة عشوائية."
+      },
+      {
+        title: "الخطوة 2: رد الخادم والشهادة (Server Hello & Certificate)",
+        desc: "يرد الخادم باختيار بروتوكول/خوارزمية مناسبة ويرسل شهادته الرقمية لإثبات هويته."
+      },
+      {
+        title: "الخطوة 3: التحقق وتبادل المفاتيح (Verification & Key Exchange)",
+        desc: "يتحقق المتصفح من الشهادة، ثم يتفق الطرفان بأمان على مفاتيح الجلسة (Session Keys)."
+      },
+      {
+        title: "الخطوة 4: بدء النقل المشفر (Encrypted Session)",
+        desc: "تُشفَّر جميع الرسائل والبيانات المتبادلة بين المتصفح والخادم باستخدام مفاتيح الجلسة."
+      }
+    ];
+
+    let currentStep = 0;
+
+    function renderStep() {
+      const s = steps[currentStep];
+      document.getElementById("stepBox").innerHTML =
+        `<strong>${s.title}</strong><p style="margin-top:0.35rem;">${s.desc}</p>`;
+    }
+
+    function nextStep() {
+      currentStep = (currentStep + 1) % steps.length;
+      renderStep();
+    }
+
+    function prevStep() {
+      currentStep = (currentStep - 1 + steps.length) % steps.length;
+      renderStep();
+    }
+
+    renderStep();
+  </script>
+</body>
+</html>
